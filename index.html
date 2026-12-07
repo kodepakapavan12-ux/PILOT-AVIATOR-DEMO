@@ -3,68 +3,120 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Aviator Demo</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PILOT AVIATOR DEMO</title>
 <style>
 body {
-  margin: 0;
-  font-family: Arial;
-  background: #071a35;
-  color: white;
-  text-align: center;
+  margin:0;
+  background:#081629;
+  color:white;
+  font-family:Arial;
+  text-align:center;
 }
 header {
-  padding: 20px;
-  background: #102b50;
-  font-size: 25px;
-  font-weight: bold;
+  background:#172c43;
+  padding:22px;
+  font-size:25px;
+  font-weight:bold;
+  color:#ff4055;
 }
 .game {
-  margin: 30px 15px;
-  padding: 30px 10px;
-  background: linear-gradient(#153b69,#07172c);
-  border-radius: 15px;
+  margin:20px 12px;
+  padding:20px 10px;
+  background:linear-gradient(#173e65,#061426);
+  border-radius:15px;
 }
-#plane { font-size: 65px; }
+#sky {
+  height:180px;
+  position:relative;
+  overflow:hidden;
+  border-bottom:1px solid #42617e;
+}
+#plane {
+  position:absolute;
+  left:5%;
+  bottom:10px;
+  font-size:55px;
+  transition:left .15s, bottom .15s;
+}
 #number {
-  font-size: 42px;
-  color: #35e5ff;
-  margin: 20px;
+  font-size:48px;
+  color:#35e5ff;
+  font-weight:bold;
+  margin:22px;
 }
 button {
-  padding: 15px 35px;
-  border: 0;
-  border-radius: 10px;
-  background: #e83248;
-  color: white;
-  font-size: 18px;
+  padding:14px 24px;
+  margin:8px;
+  border:0;
+  border-radius:9px;
+  color:white;
+  font-size:17px;
+  background:#e73550;
 }
+#reset {background:#1677c8;}
+#message {font-size:17px;}
+.small {color:#a9c1d8;font-size:12px;}
 </style>
 </head>
 <body>
-<header>✈ AVIATOR DEMO</header>
+<header>✈ PILOT AVIATOR DEMO</header>
 <div class="game">
-  <div id="plane">✈️</div>
+  <div id="sky">
+    <div id="plane">✈️</div>
+  </div>
   <div id="number">1.00x</div>
-  <p id="message">Welcome to Demo Game</p>
-  <button onclick="startDemo()">START DEMO</button>
+  <p id="message">Ready for Demo!</p>
+  <button onclick="startGame()">START DEMO</button>
+  <button id="reset" onclick="resetGame()">RESET</button>
+  <p class="small">Free demo only • No money or betting</p>
 </div>
 <script>
 let timer;
-function startDemo() {
+let value=1;
+let target=1;
+let running=false;
+
+function startGame() {
+  if(running) return;
+
   clearInterval(timer);
-  let value = 1;
-  document.getElementById("message").innerText = "Demo Running...";
-  timer = setInterval(() => {
-    value += 0.05;
-    document.getElementById("number").innerText =
-      value.toFixed(2) + "x";
-    if(value >= 5) {
+  value=1;
+  target=1.2+Math.random()*3.8;
+  running=true;
+
+  document.getElementById("number").innerText="1.00x";
+  document.getElementById("message").innerText="Plane is flying!";
+  let plane=document.getElementById("plane");
+  plane.style.left="5%";
+  plane.style.bottom="10px";
+
+  timer=setInterval(()=>{
+    value+=0.04;
+
+    document.getElementById("number").innerText=
+      value.toFixed(2)+"x";
+
+    plane.style.left=Math.min(75,5+value*14)+"%";
+    plane.style.bottom=Math.min(125,10+value*20)+"px";
+
+    if(value>=target) {
       clearInterval(timer);
-      document.getElementById("message").innerText =
-        "Demo Finished!";
+      running=false;
+      document.getElementById("message").innerText=
+        "Demo Round Finished! Result: "+value.toFixed(2)+"x";
     }
-  }, 150);
+  },150);
+}
+
+function resetGame() {
+  clearInterval(timer);
+  running=false;
+  value=1;
+  document.getElementById("number").innerText="1.00x";
+  document.getElementById("message").innerText="Ready for Demo!";
+  document.getElementById("plane").style.left="5%";
+  document.getElementById("plane").style.bottom="10px";
 }
 </script>
 </body>
