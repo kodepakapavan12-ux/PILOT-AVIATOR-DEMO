@@ -1,4 +1,79 @@
-<!DOCTYPE html>
+
+
+  let progress=Math.min((value-1)/(target-1),1);
+  plane.style.left=(5+progress*75)+"%";
+  plane.style.bottom=(15+progress*125)+"px";
+  document.getElementById("trail").style.width=(progress*70)+"%";
+
+  if(value>=target){
+   finishGame();
+  }
+ },100);
+}
+
+function finishGame(){
+ clearInterval(timer);
+ running=false;
+ totalRounds++;
+
+ let result=value.toFixed(2)+"x";
+ document.getElementById("status").innerText="ROUND FINISHED!";
+ document.getElementById("start").disabled=false;
+ document.getElementById("rounds").innerText=totalRounds;
+ document.getElementById("last").innerText=result;
+
+ history.unshift(result);
+ history=history.slice(0,8);
+
+ document.getElementById("history").innerHTML=
+ history.map(item=>'<span class="result">'+item+'</span>').join("");
+
+ beep();
+}
+
+function resetGame(){
+ clearInterval(timer);
+ running=false;
+ value=1;
+
+ document.getElementById("multiplier").innerText="1.00x";
+ document.getElementById("status").innerText="READY TO FLY";
+ document.getElementById("start").disabled=false;
+ document.getElementById("plane").style.left="5%";
+ document.getElementById("plane").style.bottom="15px";
+ document.getElementById("trail").style.width="0";
+}
+
+function toggleSound(){
+ soundOn=!soundOn;
+ document.getElementById("sound").innerText=
+ soundOn?"🔊 SOUND ON":"🔇 SOUND OFF";
+}
+</script>
+
+</body>
+</html>
+ if(value>=target) {
+      clearInterval(timer);
+      running=false;
+      document.getElementById("message").innerText=
+        "Demo Round Finished! Result: "+value.toFixed(2)+"x";
+    }
+  },150);
+}
+
+function resetGame() {
+  clearInterval(timer);
+  running=false;
+  value=1;
+  document.getElementById("number").innerText="1.00x";
+  document.getElementById("message").innerText="Ready for Demo!";
+  document.getElementById("plane").style.left="5%";
+  document.getElementById("plane").style.bottom="10px";
+}
+</script>
+</body>
+</html> html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
