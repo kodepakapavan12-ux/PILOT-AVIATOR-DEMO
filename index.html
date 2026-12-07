@@ -1,4 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PILOT AVIATOR DEMO</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071321;color:white;font-family:Arial,sans-serif}
+header{background:#101f30;padding:18px;display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #ed4055}
+.logo{font-size:21px;font-weight:bold;color:#ff465b}
+.tag{font-size:11px;color:#a9bacb}
+.container{max-width:600px;margin:auto;padding:14px}
+.panel{background:#10243a;border-radius:15px;padding:16px;margin-bottom:14px;border:1px solid #263e56}
+h3{margin:4px 0 15px;color:#dcecff;font-size:16px}
+.sky{height:225px;position:relative;overflow:hidden;border-radius:12px;background:linear-gradient(160deg,#173b60,#071629 75%)}
+.sky:before{content:"";position:absolute;inset:0;background-image:radial-gradient(#ffffff66 1px,transparent 1px);background-size:35px 35px}
+#plane{position:absolute;left:5%;bottom:15px;font-size:48px;z-index:2;transition:all .15s linear}
+#trail{position:absolute;left:0;bottom:20px;width:0;height:3px;background:#ff5366;box-shadow:0 0 12px #ff5366}
+.multiplier{text-align:center;font-size:55px;font-weight:bold;color:#35e7ff;padding:18px 0}
+.status{text-align:center;color:#b6c8dc;min-height:20px}
+.buttons{display:flex;gap:10px;flex-wrap:wrap}
+button{flex:1;padding:15px 8px;border:0;border-radius:9px;font-weight:bold;font-size:15px;color:white;background:#ed4055;cursor:pointer}
+button:disabled{opacity:.5}
+.blue{background:#176dc1}
+.gray{background:#43566b}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#1a3048;padding:14px;border-radius:10px;text-align:center;color:#a9bfd4;font-size:13px}
+.stat strong{display:block;font-size:23px;color:#40dded;margin-top:7px}
+.history{display:flex;gap:8px;flex-wrap:wrap}
+.result{background:#1d4055;color:#49e1db;padding:9px 13px;border-radius:20px;font-weight:bold}
+footer{text-align:center;color:#8498aa;font-size:12px;padding:20px}
+</style>
+</head>
+<body>
 
+<header>
+ <div class="logo">✈ PILOT AVIATOR</div>
+ <div class="tag">FREE DEMO GAME</div>
+</header>
+
+<main class="container">
+
+<section class="panel">
+ <h3>✈ FLIGHT ARENA</h3>
+ <div class="sky">
+  <div id="trail"></div>
+  <div id="plane">✈️</div>
+ </div>
+ <div class="multiplier" id="multiplier">1.00x</div>
+ <p class="status" id="status">READY TO FLY</p>
+ <div class="buttons">
+  <button id="start" onclick="startGame()">START DEMO</button>
+  <button class="blue" onclick="resetGame()">RESET</button>
+ </div>
+</section>
+
+<section class="panel">
+ <h3>📊 GAME STATISTICS</h3>
+ <div class="stats">
+  <div class="stat">TOTAL ROUNDS<strong id="rounds">0</strong></div>
+  <div class="stat">LAST RESULT<strong id="last">--</strong></div>
+ </div>
+</section>
+
+<section class="panel">
+ <h3>🎮 DEMO CONTROLS</h3>
+ <div class="buttons">
+  <button class="gray" onclick="toggleSound()" id="sound">🔊 SOUND ON</button>
+  <button class="blue" onclick="resetGame()">↻ NEW ROUND</button>
+ </div>
+</section>
+
+<section class="panel">
+ <h3>📜 ROUND HISTORY</h3>
+ <div class="history" id="history">
+  <span class="result">No rounds yet</span>
+ </div>
+</section>
+
+<footer>
+ PILOT AVIATOR DEMO<br>
+ Free entertainment only. No real money or betting.
+</footer>
+</main>
+
+<script>
+let timer=null;
+let value=1;
+let target=1;
+let running=false;
+let soundOn=true;
+let totalRounds=0;
+let history=[];
+
+function beep(){
+ if(!soundOn)return;
+ try{
+  const ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const osc=ctx.createOscillator();
+  const gain=ctx.createGain();
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.frequency.value=500;
+  gain.gain.value=0.035;
+  osc.start();
+  osc.stop(ctx.currentTime+0.12);
+  osc.onended=()=>ctx.close();
+ }catch(e){}
+}
+
+function startGame(){
+ if(running)return;
+
+ clearInterval(timer);
+ value=1;
+ target=1.2+Math.random()*5.8;
+ running=true;
+
+ document.getElementById("start").disabled=true;
+ document.getElementById("status").innerText="✈ PLANE IS FLYING...";
+ document.getElementById("multiplier").innerText="1.00x";
+
+ let plane=document.getElementById("plane");
+ plane.style.left="5%";
+ plane.style.bottom="15px";
+ document.getElementById("trail").style.width="0";
+
+ timer=setInterval(()=>{
+  value+=0.04;
+
+  document.getElementById("multiplier").innerText=value.toFixed(2)+"x";
+
+  let progress=Math.min((value-1)/(target-1),1);
+  plane.style.left=(5+progress*75)+"%";
+  plane.style.bottom=(15+progress*125)+"px";
+  document.getElementById("trail").style.width=(progress*70)+"%";
+
+  if(value>=target){
+   finishGame();
+  }
+ },100);
+}
+
+function finishGame(){
+ clearInterval(timer);
+ running=false;
+ totalRounds++;
+
+ let result=value.toFixed(2)+"x";
+ document.getElementById("status").innerText="ROUND FINISHED!";
+ document.getElementById("start").disabled=false;
+ document.getElementById("rounds").innerText=totalRounds;
+ document.getElementById("last").innerText=result;
+
+ history.unshift(result);
+ history=history.slice(0,8);
+
+ document.getElementById("history").innerHTML=
+ history.map(item=>'<span class="result">'+item+'</span>').join("");
+
+ beep();
+}
+
+function resetGame(){
+ clearInterval(timer);
+ running=false;
+ value=1;
+
+ document.getElementById("multiplier").innerText="1.00x";
+ document.getElementById("status").innerText="READY TO FLY";
+ document.getElementById("start").disabled=false;
+ document.getElementById("plane").style.left="5%";
+ document.getElementById("plane").style.bottom="15px";
+ document.getElementById("trail").style.width="0";
+}
+
+function toggleSound(){
+ soundOn=!soundOn;
+ document.getElementById("sound").innerText=
+ soundOn?"🔊 SOUND ON":"🔇 SOUND OFF";
+}
+</script>
+
+</body>
+</html>
  if(value>=target) {
       clearInterval(timer);
       running=false;
